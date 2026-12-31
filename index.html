@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>絵画ギャラリー</title>
+  <style>
+    /* 全体の基本設定 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      background-color: #ffffff;
+      color: #222222;
+      line-height: 1.8;
+      padding: 40px 20px;
+    }
+
+    /* ヘッダー（サイトタイトル） */
+    header {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 60px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: normal;
+      letter-spacing: 0.15em;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #666666;
+    }
+
+    /* 作品一覧のグリッド */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 48px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* 各作品のカード */
+    .card {
+      cursor: pointer;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background-color: #f4f4f4;
+      margin-bottom: 14px;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover img {
+      opacity: 0.85;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: normal;
+      margin-bottom: 4px;
+    }
+
+    .card .meta {
+      font-size: 0.85rem;
+      color: #777777;
+    }
+
+    /* 拡大表示（モーダル） */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.96);
+      z-index: 100;
+      padding: 40px 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-close {
+      position: fixed;
+      top: 24px;
+      right: 32px;
+      font-size: 2rem;
+      background: none;
+      border: none;
+      color: #333333;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      margin-bottom: 24px;
+    }
+
+    .modal-content h2 {
+      font-size: 1.4rem;
+      font-weight: normal;
+      margin-bottom: 8px;
+    }
+
+    .modal-content .info {
+      font-size: 0.9rem;
+      color: #666666;
+      margin-bottom: 16px;
+    }
+
+    .modal-content .description {
+      font-size: 0.95rem;
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>静寂の画廊</h1>
+    <p>作品を展示するシンプルなギャラリーサイト</p>
+  </header>
+
+  <!-- ここに works.js の内容が自動で並びます -->
+  <main class="gallery" id="gallery"></main>
+
+  <!-- クリック時の拡大表示エリア -->
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose" aria-label="閉じる">&times;</button>
+    <div class="modal-content">
+      <img id="modalImg" src="" alt="">
+      <h2 id="modalTitle"></h2>
+      <p class="info" id="modalInfo"></p>
+      <p class="description" id="modalDesc"></p>
+    </div>
+  </div>
+
+  <!-- 作品データファイルを読み込む -->
+  <script src="works.js"></script>
+
+  <script>
+    const gallery = document.getElementById("gallery");
+    const modal = document.getElementById("modal");
+    const modalClose = document.getElementById("modalClose");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalInfo = document.getElementById("modalInfo");
+    const modalDesc = document.getElementById("modalDesc");
+
+    // works.js のデータから一覧を作成
+    artworks.forEach((work) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${work.image}" alt="${work.title}">
+        <h2>${work.title}</h2>
+        <p class="meta">${work.year} / ${work.medium}</p>
+      `;
+
+      // クリックしたときに拡大表示を開く
+      card.addEventListener("click", () => {
+        modalImg.src = work.image;
+        modalImg.alt = work.title;
+        modalTitle.textContent = work.title;
+        modalInfo.textContent = `${work.year} ｜ ${work.medium} ｜ ${work.size}`;
+        modalDesc.textContent = work.description;
+        modal.classList.add("active");
+      });
+
+      gallery.appendChild(card);
+    });
+
+    // 閉じるボタンまたは背景クリックでモーダルを閉じる
+    modalClose.addEventListener("click", () => modal.classList.remove("active"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("active");
+    });
+  </script>
+
+</body>
+</html>
